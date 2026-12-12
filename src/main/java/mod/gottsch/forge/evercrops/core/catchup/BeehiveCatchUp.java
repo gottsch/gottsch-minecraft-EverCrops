@@ -95,7 +95,7 @@ public final class BeehiveCatchUp {
         boolean harvested = prevHoney >= 0 && honey < prevHoney;
 
         // 1. Learn this hive's real production rate from deliveries observed during loaded play.
-        BeehiveDecision.observe(beeState, honey, level.isDay(), active);
+        BeehiveDecision.observe(beeState, honey, level.isBrightOutside(), active);
         if (harvested) {
             beeState.setLastCallGameTime(now).setLastGrowthGameTime(now);
         }
@@ -153,6 +153,6 @@ public final class BeehiveCatchUp {
         if (!level.isLoaded(flower)) {
             return true;
         }
-        return level.getBlockState(flower).is(BlockTags.FLOWERS);
+        return level.getBlockState(flower).is(BlockTags.BEE_ATTRACTIVE);
     }
 }

@@ -82,7 +82,7 @@ public final class AmethystStrategy implements CatchUpStrategy {
             BlockState grown = block.defaultBlockState()
                     .setValue(AmethystClusterBlock.FACING, direction)
                     .setValue(AmethystClusterBlock.WATERLOGGED,
-                            level.getFluidState(target).getType() == Fluids.WATER);
+                            level.getFluidState(target).is(Fluids.WATER));
             level.setBlockAndUpdate(target, grown);
             grew = true;
         }

@@ -18,12 +18,18 @@
 package mod.gottsch.forge.evercrops.core.mixin;
 
 import mod.gottsch.forge.evercrops.core.catchup.ChunkSaveTime;
+import mod.gottsch.forge.evercrops.core.catchup.ScheduledCatchUp;
+import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunk;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Gives every loaded chunk the two in-memory numbers described by {@link ChunkSaveTime}.
+ * Gives every loaded chunk the two in-memory numbers described by {@link ChunkSaveTime}, and tells
+ * {@link ScheduledCatchUp} when the chunk is about to be saved.
  *
  * @author Mark Gottschling on 10/15/2026
  */
@@ -35,6 +41,11 @@ public abstract class LevelChunkMixin implements ChunkSaveTime {
 
     @Unique
     private long everCrops_creditedAbsence = -1L;
+
+    @Inject(method = "getTicksForSerialization", at = @At(value = "HEAD"))
+    private void everCrops_getTicksForSerialization(long currentTick, CallbackInfoReturnable<ChunkAccess.PackedTicks> cir) {
+        ScheduledCatchUp.onChunkSaving((LevelChunk) (Object) this, currentTick);
+    }
 
     @Override
     public long everCrops_getLastSavedTime() {

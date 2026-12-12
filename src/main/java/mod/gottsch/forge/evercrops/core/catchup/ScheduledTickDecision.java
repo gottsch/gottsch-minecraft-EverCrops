@@ -56,14 +56,19 @@ public final class ScheduledTickDecision {
      * @param lost       ticks between the chunk's save and now
      */
     public static Result rewrite(int savedDelay, long lost) {
-        if (lost <= 0) {
-            return new Result(savedDelay, 0);
-        }
-        long remaining = (long) savedDelay - lost;
+        long remaining = savedDelay - Math.max(0, lost);
         if (remaining >= 0) {
             return new Result((int) remaining, 0);
         }
         return new Result(0, -remaining);
+    }
+
+    /**
+     * The delay to save for a tick that has waited {@code lost} more ticks without counting down.
+     * Below zero means overdue; {@link #rewrite} turns that into a budget.
+     */
+    public static int carry(int savedDelay, long lost) {
+        return (int) Math.max(Integer.MIN_VALUE, savedDelay - Math.max(0, lost));
     }
 
     /**

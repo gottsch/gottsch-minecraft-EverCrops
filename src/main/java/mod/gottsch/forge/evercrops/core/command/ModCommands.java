@@ -25,7 +25,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 /**
  * @author Mark Gottschling on Mar 17, 2025
  */
-@EventBusSubscriber(modid = EverCrops.MOD_ID, bus = EventBusSubscriber.Bus.GAME)
+@EventBusSubscriber(modid = EverCrops.MOD_ID)
 public class ModCommands {
 
     @SubscribeEvent

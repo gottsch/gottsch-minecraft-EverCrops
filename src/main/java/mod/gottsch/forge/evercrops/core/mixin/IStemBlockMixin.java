@@ -1,6 +1,7 @@
 package mod.gottsch.forge.evercrops.core.mixin;
 
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.StemBlock;
 import org.spongepowered.asm.mixin.Mixin;
@@ -17,4 +18,6 @@ public interface IStemBlockMixin {
 
     @Accessor
     ResourceKey<Block> getAttachedStem();
+    @Accessor
+    TagKey<Block> getFruitSupportBlocks();
 }

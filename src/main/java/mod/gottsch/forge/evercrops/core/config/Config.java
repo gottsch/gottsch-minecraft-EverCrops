@@ -18,7 +18,7 @@
 package mod.gottsch.forge.evercrops.core.config;
 
 import mod.gottsch.forge.evercrops.core.persistence.CropEligibility;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.config.ModConfigEvent;
@@ -75,9 +75,9 @@ public final class Config {
 
     /** Parse the configured block ids and push them to {@link CropEligibility}. Invalid ids are skipped. */
     private static void applyDenylist() {
-        Set<ResourceLocation> ids = new LinkedHashSet<>();
+        Set<Identifier> ids = new LinkedHashSet<>();
         for (String entry : SERVER.denylist.get()) {
-            ResourceLocation id = ResourceLocation.tryParse(entry);
+            Identifier id = Identifier.tryParse(entry);
             if (id != null) {
                 ids.add(id);
             }

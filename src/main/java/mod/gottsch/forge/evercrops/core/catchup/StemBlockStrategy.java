@@ -24,10 +24,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.StemBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -74,8 +72,8 @@ public final class StemBlockStrategy implements CatchUpStrategy {
                 Direction direction = Direction.Plane.HORIZONTAL.getRandomDirection(random);
                 BlockPos blockpos = pos.relative(direction);
                 BlockState blockstate = level.getBlockState(blockpos.below());
-                if (level.getBlockState(blockpos).isAir() && (blockstate.is(Blocks.FARMLAND) || blockstate.is(BlockTags.DIRT))) {
-                    Registry<Block> registry = level.registryAccess().registryOrThrow(Registries.BLOCK);
+                if (level.getBlockState(blockpos).isAir() && blockstate.is(stemBlock.getFruitSupportBlocks())) {
+                    Registry<Block> registry = level.registryAccess().lookupOrThrow(Registries.BLOCK);
                     Optional<Block> fruit = registry.getOptional(stemBlock.getFruit());
                     Optional<Block> attachedStem = registry.getOptional(stemBlock.getAttachedStem());
                     if (fruit.isPresent() && attachedStem.isPresent()) {

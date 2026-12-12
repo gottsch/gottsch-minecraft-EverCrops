@@ -27,7 +27,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.BonemealableBlock;
-import net.minecraft.world.level.block.BushBlock;
+import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.SweetBerryBushBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
@@ -45,7 +45,7 @@ import java.util.Optional;
  * @author Mark Gottschling on 4/26/2026
  */
 @Mixin(SweetBerryBushBlock.class)
-public abstract class SweetBerryBushBlockMixin extends BushBlock implements BonemealableBlock {
+public abstract class SweetBerryBushBlockMixin extends VegetationBlock implements BonemealableBlock {
 
     @Unique
     private static final int AVG_GROWTH_TICK_INTERVAL = 7000;

@@ -90,7 +90,7 @@ public class EverCropsCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("evercrops")
-                .requires(source -> source.hasPermission(2))
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 
                 // /evercrops simulate <ticks> <radius>
                 .then(Commands.literal("simulate")
@@ -140,11 +140,11 @@ public class EverCropsCommand {
         if (removed > 0) {
             source.sendSuccess(() -> Component.literal(
                     String.format("Removed %d stale entr%s from %s (%d crop, %d hive; block no longer tracked in loaded chunks).",
-                            removed, removed == 1 ? "y" : "ies", level.dimension().location(), removedCrops, removedHives))
+                            removed, removed == 1 ? "y" : "ies", level.dimension().identifier(), removedCrops, removedHives))
                     .withStyle(ChatFormatting.GREEN), false);
         } else {
             source.sendSuccess(() -> Component.literal(
-                    "No stale entries found in loaded chunks of " + level.dimension().location() + ".")
+                    "No stale entries found in loaded chunks of " + level.dimension().identifier() + ".")
                     .withStyle(ChatFormatting.YELLOW), false);
         }
         return removed;
