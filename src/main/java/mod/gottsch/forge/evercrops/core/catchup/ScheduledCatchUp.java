@@ -21,8 +21,6 @@ import mod.gottsch.forge.evercrops.api.EverCropsApi;
 import mod.gottsch.forge.evercrops.core.EverCrops;
 import mod.gottsch.forge.evercrops.core.mixin.ILevelChunkTicksMixin;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
@@ -122,9 +120,9 @@ public final class ScheduledCatchUp {
      * A saved chunk was read back. Remember when it was saved; the credit itself waits until the
      * chunk starts ticking, because its saved ticks stay paused until then too.
      */
-    public static void onChunkLoaded(LevelChunk chunk, CompoundTag data) {
-        if (chunk instanceof ChunkSaveTime holder && data.contains("LastUpdate", Tag.TAG_LONG)) {
-            holder.everCrops_setLastSavedTime(data.getLong("LastUpdate"));
+    public static void onChunkLoaded(LevelChunk chunk, long savedAt) {
+        if (chunk instanceof ChunkSaveTime holder && savedAt > 0) {
+            holder.everCrops_setLastSavedTime(savedAt);
         }
     }
 
@@ -142,7 +140,8 @@ public final class ScheduledCatchUp {
 
         long now = level.getGameTime();
         long lost = now - savedAt;
-        if (lost <= 0) return;
+        if (lost < 0) return;
+        // Even with no time lost, a delay saved by onChunkSaving may be overdue.
         holder.everCrops_setCreditedAbsence(lost);
 
         if (!(chunk.getBlockTicks() instanceof LevelChunkTicks<Block> ticks)) return;
@@ -170,8 +169,36 @@ public final class ScheduledCatchUp {
         if (rewritten != null) {
             access.everCrops_setPendingTicks(rewritten);
             EverCrops.LOGGER.debug("Scheduled-tick catch-up: credited {} ticks away to chunk {} in {}.",
-                    lost, chunk.getPos(), level.dimension().location());
+                    lost, chunk.getPos(), level.dimension().identifier());
         }
+    }
+
+    /**
+     * The chunk is about to be saved. If it hasn't started ticking since it was read back (it was in
+     * view, but too far away to tick), vanilla would stamp it with the time now but save its ticks as
+     * they were, and the time away would be lost. Take that time off them first. A delay may go below
+     * zero: the excess becomes the budget once the chunk does start ticking.
+     */
+    public static void onChunkSaving(LevelChunk chunk, long now) {
+        if (!(chunk instanceof ChunkSaveTime holder)) return;
+        long savedAt = holder.everCrops_getLastSavedTime();
+        if (savedAt < 0 || now <= savedAt) return;
+        holder.everCrops_setLastSavedTime(now);
+
+        if (!(chunk.getBlockTicks() instanceof LevelChunkTicks<Block> ticks)) return;
+        @SuppressWarnings("unchecked")
+        ILevelChunkTicksMixin<Block> access = (ILevelChunkTicksMixin<Block>) ticks;
+        List<SavedTick<Block>> pending = access.everCrops_getPendingTicks();
+        if (pending == null || pending.isEmpty()) return;
+
+        List<SavedTick<Block>> rewritten = new ArrayList<>(pending);
+        rewritten.replaceAll(tick -> {
+            Kind kind = kindOf(tick.type());
+            if (kind == null || !kind.isEnabled()) return tick;
+            return new SavedTick<>(tick.type(), tick.pos(),
+                    ScheduledTickDecision.carry(tick.delay(), now - savedAt), tick.priority());
+        });
+        access.everCrops_setPendingTicks(rewritten);
     }
 
     /** Drop any budgets in a chunk that is unloading; the next reload credits its own absence. */
@@ -180,7 +207,7 @@ public final class ScheduledCatchUp {
         if (budgets == null || budgets.isEmpty()) return;
         budgets.keySet().removeIf(packed -> {
             BlockPos pos = BlockPos.of(packed);
-            return (pos.getX() >> 4) == chunkPos.x && (pos.getZ() >> 4) == chunkPos.z;
+            return (pos.getX() >> 4) == chunkPos.x() && (pos.getZ() >> 4) == chunkPos.z();
         });
     }
 

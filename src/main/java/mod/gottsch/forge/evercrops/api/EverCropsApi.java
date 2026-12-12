@@ -158,7 +158,7 @@ public final class EverCropsApi {
     public static int beginCatchUp(ServerLevel level, BlockPos pos, CropState state,
                                    int avgGrowthInterval, boolean requiresLight) {
         return CatchUpDecision.computeSteps(state, level.getGameTime(), level.getRawBrightness(pos, 0),
-                level.isDay(), AVG_CALL_TICK_INTERVAL, avgGrowthInterval, requiresLight);
+                level.isBrightOutside(), AVG_CALL_TICK_INTERVAL, avgGrowthInterval, requiresLight);
     }
 
     /**

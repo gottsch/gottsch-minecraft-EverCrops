@@ -24,8 +24,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.animal.Turtle;
+import net.minecraft.world.entity.animal.turtle.Turtle;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.TurtleEggBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -105,11 +106,11 @@ public final class TurtleEggStrategy implements CatchUpStrategy {
         int eggs = state.getValue(TurtleEggBlock.EGGS);
         for (int i = 0; i < eggs; i++) {
             level.levelEvent(LEVEL_EVENT_BLOCK_BREAK, pos, Block.getId(state));
-            Turtle turtle = EntityType.TURTLE.create(level);
+            Turtle turtle = EntityType.TURTLE.create(level, EntitySpawnReason.BREEDING);
             if (turtle != null) {
                 turtle.setAge(BABY_TURTLE_AGE);
                 turtle.setHomePos(pos);
-                turtle.moveTo(pos.getX() + 0.3 + i * 0.2, pos.getY(), pos.getZ() + 0.3, 0.0F, 0.0F);
+                turtle.snapTo(pos.getX() + 0.3 + i * 0.2, pos.getY(), pos.getZ() + 0.3, 0.0F, 0.0F);
                 level.addFreshEntity(turtle);
             }
         }

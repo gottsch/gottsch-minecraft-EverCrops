@@ -1,8 +1,7 @@
 {
   "required": true,
   "package": "mod.gottsch.forge.evercrops.core.mixin",
-  "compatibilityLevel": "JAVA_21",
-  "refmap": "evercrops.refmap.json",
+  "compatibilityLevel": "JAVA_25",
   "mixinPriority": 1500,
   "mixins": [
     "BambooSaplingBlockMixin",

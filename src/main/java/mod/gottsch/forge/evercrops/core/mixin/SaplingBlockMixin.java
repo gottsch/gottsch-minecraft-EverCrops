@@ -26,7 +26,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BonemealableBlock;
-import net.minecraft.world.level.block.BushBlock;
+import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -53,7 +53,7 @@ import java.util.Optional;
  * @author Mark Gottschling on 5/2/2026
  */
 @Mixin(SaplingBlock.class)
-public abstract class SaplingBlockMixin extends BushBlock implements BonemealableBlock {
+public abstract class SaplingBlockMixin extends VegetationBlock implements BonemealableBlock {
 
     @Unique
     private static final int AVG_GROWTH_TICK_INTERVAL = 9450;

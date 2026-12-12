@@ -18,13 +18,16 @@
 package mod.gottsch.forge.evercrops.core.persistence;
 import mod.gottsch.forge.evercrops.api.CropState;
 
+import com.mojang.serialization.Codec;
+import mod.gottsch.forge.evercrops.core.EverCrops;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -46,6 +49,10 @@ public class CropSavedData extends SavedData {
 
     public static final String DATA_NAME = "evercrops";
 
+    private static final Codec<CropSavedData> CODEC = CompoundTag.CODEC.xmap(CropSavedData::load, CropSavedData::save);
+    public static final SavedDataType<CropSavedData> TYPE = new SavedDataType<>(
+            Identifier.fromNamespaceAndPath(EverCrops.MOD_ID, "crops"), CropSavedData::new, CODEC);
+
     private final Map<Long, CropState> crops = new HashMap<>();
 
     public CropSavedData() {}
@@ -55,38 +62,35 @@ public class CropSavedData extends SavedData {
     // -------------------------------------------------
 
     public static CropSavedData getOrCreate(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(
-                new SavedData.Factory<>(CropSavedData::new, CropSavedData::load, null),
-                DATA_NAME
-        );
+        return LegacySavedData.getOrImport(level, TYPE, DATA_NAME, CODEC);
     }
 
     // -------------------------------------------------
     // Serialization
     // -------------------------------------------------
 
-    public static CropSavedData load(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+    public static CropSavedData load(CompoundTag tag) {
         CropSavedData data = new CropSavedData();
-        ListTag list = tag.getList("crops", Tag.TAG_COMPOUND);
+        ListTag list = tag.getListOrEmpty("crops");
         for (int i = 0; i < list.size(); i++) {
-            CompoundTag entry = list.getCompound(i);
-            long posKey = entry.getLong("pos");
+            CompoundTag entry = list.getCompoundOrEmpty(i);
+            long posKey = entry.getLongOr("pos", 0L);
             CropState state = new CropState();
-            state.setLastCallGameTime(entry.getLong("lastCallTime"))
-                 .setLastGrowthGameTime(entry.getLong("lastGrowthTime"))
-                 .setLastCallLightLevel(entry.getInt("lastCallLight"))
-                 .setLastGrowthLightLevel(entry.getInt("lastGrowthLight"))
+            state.setLastCallGameTime(entry.getLongOr("lastCallTime", 0L))
+                 .setLastGrowthGameTime(entry.getLongOr("lastGrowthTime", 0L))
+                 .setLastCallLightLevel(entry.getIntOr("lastCallLight", 0))
+                 .setLastGrowthLightLevel(entry.getIntOr("lastGrowthLight", 0))
                  // Pre-existing saves have no lastAge; -1 = "not yet observed".
-                 .setLastAge(entry.contains("lastAge") ? entry.getInt("lastAge") : -1)
+                 .setLastAge(entry.getIntOr("lastAge", -1))
                  // Absent for almost every entry — only written when non-zero (see save).
-                 .setBankedSteps(entry.getInt("bankedSteps"));
+                 .setBankedSteps(entry.getIntOr("bankedSteps", 0));
             data.crops.put(posKey, state);
         }
         return data;
     }
 
-    @Override
-    public CompoundTag save(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+    public CompoundTag save() {
+        CompoundTag tag = new CompoundTag();
         ListTag list = new ListTag();
         for (Map.Entry<Long, CropState> entry : crops.entrySet()) {
             CompoundTag e = new CompoundTag();

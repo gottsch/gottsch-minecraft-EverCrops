@@ -27,7 +27,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.BonemealableBlock;
-import net.minecraft.world.level.block.BushBlock;
+import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.StemBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
@@ -45,7 +45,7 @@ import java.util.Optional;
  * @author by Mark Gottschling on 3/19/2025
  */
 @Mixin(StemBlock.class)
-public abstract class StemBlockMixin extends BushBlock implements BonemealableBlock, IStemBlockMixin {
+public abstract class StemBlockMixin extends VegetationBlock implements BonemealableBlock, IStemBlockMixin {
 
     @Unique
     private static final int AVG_GROWTH_TICK_INTERVAL = 7000;

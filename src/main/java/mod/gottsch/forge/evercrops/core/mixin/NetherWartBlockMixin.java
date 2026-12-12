@@ -26,7 +26,7 @@ import mod.gottsch.forge.evercrops.api.CropState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.block.BushBlock;
+import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.NetherWartBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
@@ -44,7 +44,7 @@ import java.util.Optional;
  * @author Mark Gottschling on 4/26/2026
  */
 @Mixin(NetherWartBlock.class)
-public abstract class NetherWartBlockMixin extends BushBlock {
+public abstract class NetherWartBlockMixin extends VegetationBlock {
 
     @Unique
     private static final int AVG_GROWTH_TICK_INTERVAL = 13500;

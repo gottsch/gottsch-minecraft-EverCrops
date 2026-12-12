@@ -2,7 +2,7 @@ plugins {
     id 'idea'
     id 'java-library'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '1.0.23'
+    id 'net.neoforged.moddev' version '2.0.150'
 }
 
 version = "${mod_version}"
@@ -12,7 +12,15 @@ base {
     archivesName = project.archives_base_name
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+// In-game tests, run by ./gradlew runGameTestServer
+sourceSets {
+    gametest {
+        compileClasspath += main.output
+        runtimeClasspath += main.output
+    }
+}
 
 neoForge {
     version = project.neo_version
@@ -27,8 +35,13 @@ neoForge {
             programArgument '--nogui'
         }
 
+        gameTestServer {
+            type = 'gameTestServer'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
         data {
-            data()
+            clientData()
             programArguments.addAll '--mod', project.mod_id, '--all',
                     '--output', file('src/generated/resources/').getAbsolutePath(),
                     '--existing', file('src/main/resources/').getAbsolutePath()
@@ -43,9 +56,14 @@ neoForge {
     mods {
         "${mod_id}" {
             sourceSet(sourceSets.main)
+            // in-game tests: in dev runs only, never in the jar
+            sourceSet(sourceSets.gametest)
         }
     }
 }
+
+// The in-game tests compile against Minecraft and the mod.
+neoForge.addModdingDependenciesTo(sourceSets.gametest)
 
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
@@ -57,7 +75,7 @@ repositories {
         url = "https://www.cursemaven.com"
     }
     maven {
-        url "file:///${project.projectDir}/../maven"
+        url = uri("${projectDir}/../maven")
     }
 }
 
@@ -84,7 +102,6 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             minecraft_version_range  : minecraft_version_range,
             neo_version              : neo_version,
             neo_version_range        : neo_version_range,
-            loader_version_range     : loader_version_range,
             mod_id                   : mod_id,
             mod_name                 : mod_name,
             mod_license              : mod_license,
@@ -111,7 +128,7 @@ publishing {
     repositories {
         maven {
             name="localMaven"
-            url="file:///${project.projectDir}/../maven"
+            url = uri("${projectDir}/../maven")
         }
     }
 }

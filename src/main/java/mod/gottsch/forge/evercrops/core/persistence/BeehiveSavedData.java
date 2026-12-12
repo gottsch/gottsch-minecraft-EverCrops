@@ -18,13 +18,16 @@
 package mod.gottsch.forge.evercrops.core.persistence;
 
 import mod.gottsch.forge.evercrops.api.BeehiveState;
+import com.mojang.serialization.Codec;
+import mod.gottsch.forge.evercrops.core.EverCrops;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -49,6 +52,10 @@ public class BeehiveSavedData extends SavedData {
 
     public static final String DATA_NAME = "evercrops_bees";
 
+    private static final Codec<BeehiveSavedData> CODEC = CompoundTag.CODEC.xmap(BeehiveSavedData::load, BeehiveSavedData::save);
+    public static final SavedDataType<BeehiveSavedData> TYPE = new SavedDataType<>(
+            Identifier.fromNamespaceAndPath(EverCrops.MOD_ID, "bees"), BeehiveSavedData::new, CODEC);
+
     private final Map<Long, BeehiveState> hives = new HashMap<>();
 
     public BeehiveSavedData() {}
@@ -58,37 +65,34 @@ public class BeehiveSavedData extends SavedData {
     // -------------------------------------------------
 
     public static BeehiveSavedData getOrCreate(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(
-                new SavedData.Factory<>(BeehiveSavedData::new, BeehiveSavedData::load, null),
-                DATA_NAME
-        );
+        return LegacySavedData.getOrImport(level, TYPE, DATA_NAME, CODEC);
     }
 
     // -------------------------------------------------
     // Serialization
     // -------------------------------------------------
 
-    public static BeehiveSavedData load(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+    public static BeehiveSavedData load(CompoundTag tag) {
         BeehiveSavedData data = new BeehiveSavedData();
-        ListTag list = tag.getList("hives", Tag.TAG_COMPOUND);
+        ListTag list = tag.getListOrEmpty("hives");
         for (int i = 0; i < list.size(); i++) {
-            CompoundTag entry = list.getCompound(i);
-            long posKey = entry.getLong("pos");
+            CompoundTag entry = list.getCompoundOrEmpty(i);
+            long posKey = entry.getLongOr("pos", 0L);
             BeehiveState state = new BeehiveState();
-            state.setLastCallGameTime(entry.getLong("lastCallTime"))
-                 .setLastGrowthGameTime(entry.getLong("lastGrowthTime"))
+            state.setLastCallGameTime(entry.getLongOr("lastCallTime", 0L))
+                 .setLastGrowthGameTime(entry.getLongOr("lastGrowthTime", 0L))
                  // Pre-existing entries may lack these; sensible defaults keep them inert until re-observed.
-                 .setLastHoneyLevel(entry.contains("lastHoney") ? entry.getInt("lastHoney") : -1)
-                 .setLearnedIntervalTicks(entry.getLong("learnedInterval"))
-                 .setDaytimeTicksAccumulated(entry.getLong("daytimeAcc"))
-                 .setLastActive(entry.getBoolean("lastActive"));
+                 .setLastHoneyLevel(entry.getIntOr("lastHoney", -1))
+                 .setLearnedIntervalTicks(entry.getLongOr("learnedInterval", 0L))
+                 .setDaytimeTicksAccumulated(entry.getLongOr("daytimeAcc", 0L))
+                 .setLastActive(entry.getBooleanOr("lastActive", false));
             data.hives.put(posKey, state);
         }
         return data;
     }
 
-    @Override
-    public CompoundTag save(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+    public CompoundTag save() {
+        CompoundTag tag = new CompoundTag();
         ListTag list = new ListTag();
         for (Map.Entry<Long, BeehiveState> entry : hives.entrySet()) {
             CompoundTag e = new CompoundTag();

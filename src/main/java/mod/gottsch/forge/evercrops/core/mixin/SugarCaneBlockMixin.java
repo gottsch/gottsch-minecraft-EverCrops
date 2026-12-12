@@ -61,10 +61,10 @@ public abstract class SugarCaneBlockMixin extends Block {
                         BlockState newTopState = defaultBlockState();
                         lvl.setBlockAndUpdate(above, newTopState);
                         net.neoforged.neoforge.common.CommonHooks.fireCropGrowPost(lvl, above, newTopState);
-                        lvl.setBlock(currentPos, currentState.setValue(SugarCaneBlock.AGE, 0), 4);
+                        lvl.setBlock(currentPos, currentState.setValue(SugarCaneBlock.AGE, 0), 260);
                         return above;
                     } else {
-                        lvl.setBlock(currentPos, currentState.setValue(SugarCaneBlock.AGE, age + 1), 4);
+                        lvl.setBlock(currentPos, currentState.setValue(SugarCaneBlock.AGE, age + 1), 260);
                         return currentPos;
                     }
                 });

@@ -23,6 +23,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CactusBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -53,23 +54,33 @@ public abstract class CactusBlockMixin extends Block {
     public void everCrops_randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random, CallbackInfo ci) {
         if (!Config.SERVER.columnCropsEnabled.get()) return;
 
-        ColumnCatchUp.spawnColumnCatchUp(level, pos, state, AVG_GROWTH_TICK_INTERVAL, 3,
+        ColumnCatchUp.spawnColumnCatchUp(level, pos, state, AVG_GROWTH_TICK_INTERVAL, 4,
                 (lvl, currentPos, currentState, above) -> {
                     int age = currentState.getValue(CactusBlock.AGE);
                     if (!net.neoforged.neoforge.common.CommonHooks.canCropGrow(lvl, above, currentState, true)) return null;
+                    int height = 1;
+                    while (lvl.getBlockState(currentPos.below(height)).is((Block) (Object) this)) {
+                        height++;
+                    }
+                    // A full-height cactus still ages, for its flower, but doesn't grow another block.
+                    if (age == 15 && height >= 3) return null;
+                    if (age == 8 && defaultBlockState().canSurvive(lvl, above)
+                            && lvl.getRandom().nextDouble() <= (height >= 3 ? 0.25 : 0.1)) {
+                        lvl.setBlockAndUpdate(above, Blocks.CACTUS_FLOWER.defaultBlockState());
+                    }
                     if (age == 15) {
                         BlockState newTopState = defaultBlockState();
                         lvl.setBlockAndUpdate(above, newTopState);
                         BlockState resetState = currentState.setValue(CactusBlock.AGE, 0);
-                        lvl.setBlock(currentPos, resetState, 4);
+                        lvl.setBlock(currentPos, resetState, 260);
                         // vanilla calls neighborChanged after spawning a cactus above
-                        lvl.neighborChanged(resetState, above, (Block) (Object) this, currentPos, false);
+                        lvl.neighborChanged(resetState, above, (Block) (Object) this, null, false);
                         net.neoforged.neoforge.common.CommonHooks.fireCropGrowPost(lvl, currentPos, currentState);
                         return above;
                     } else {
                         BlockState oldState = currentState;
                         BlockState newState = currentState.setValue(CactusBlock.AGE, age + 1);
-                        lvl.setBlock(currentPos, newState, 4);
+                        lvl.setBlock(currentPos, newState, 260);
                         net.neoforged.neoforge.common.CommonHooks.fireCropGrowPost(lvl, currentPos, oldState);
                         return currentPos;
                     }

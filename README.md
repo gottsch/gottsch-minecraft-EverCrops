@@ -113,4 +113,4 @@ EverCrops only uses `@Inject`, `@ModifyArg`, `@Accessor`, and `@Invoker` Mixin a
 
 ## Technical notes
 
-Crop state is stored as NBT in `<world>/data/evercrops.dat` per dimension using Minecraft's built-in `SavedData` system; beehive state lives alongside it in `evercrops_bees.dat`. No native libraries or manual lifecycle management required.
+Crop state is stored as NBT in `<world>/dimensions/<namespace>/<dimension>/data/evercrops/crops.dat` using Minecraft's built-in `SavedData` system; beehive state lives alongside it in `bees.dat`. Worlds from before Minecraft 26.1 kept these in `evercrops.dat` and `evercrops_bees.dat`, which are read once when the world is upgraded. No native libraries or manual lifecycle management required.

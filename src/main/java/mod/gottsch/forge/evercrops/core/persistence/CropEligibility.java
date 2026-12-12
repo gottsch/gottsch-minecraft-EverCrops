@@ -21,7 +21,7 @@ import mod.gottsch.forge.evercrops.api.EverCropsApi;
 import mod.gottsch.forge.evercrops.api.EverCropsConfigView;
 import mod.gottsch.forge.evercrops.api.GrowthProperties;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.BambooSaplingBlock;
 import net.minecraft.world.level.block.BambooStalkBlock;
 import net.minecraft.world.level.block.Block;
@@ -66,14 +66,14 @@ public final class CropEligibility {
     public static final Set<String> GROWTH_PROPERTY_NAMES = GrowthProperties.GROWTH_PROPERTY_NAMES;
 
     /** Default denylist: blocks with an {@code age} property that is not a growth axis. */
-    public static final Set<ResourceLocation> DEFAULT_DENYLIST = Set.of(
-            ResourceLocation.withDefaultNamespace("fire"),
-            ResourceLocation.withDefaultNamespace("soul_fire"),
-            ResourceLocation.withDefaultNamespace("frosted_ice")
+    public static final Set<Identifier> DEFAULT_DENYLIST = Set.of(
+            Identifier.withDefaultNamespace("fire"),
+            Identifier.withDefaultNamespace("soul_fire"),
+            Identifier.withDefaultNamespace("frosted_ice")
     );
 
     /** Active denylist; replaced from config at load via {@link #setDenylist(Set)}. */
-    private static volatile Set<ResourceLocation> denylist = DEFAULT_DENYLIST;
+    private static volatile Set<Identifier> denylist = DEFAULT_DENYLIST;
 
     private CropEligibility() {}
 
@@ -121,7 +121,7 @@ public final class CropEligibility {
     }
 
     private static boolean isDenylisted(Block block) {
-        Set<ResourceLocation> current = denylist;
+        Set<Identifier> current = denylist;
         if (current.isEmpty()) {
             return false;
         }
@@ -200,7 +200,7 @@ public final class CropEligibility {
     // -------------------------------------------------
 
     /** Replace the active denylist (called once from config load). Block ids that fail to parse are skipped by the caller. */
-    public static void setDenylist(Set<ResourceLocation> ids) {
+    public static void setDenylist(Set<Identifier> ids) {
         denylist = (ids == null || ids.isEmpty()) ? Set.of() : new LinkedHashSet<>(ids);
     }
 }

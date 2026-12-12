@@ -26,6 +26,8 @@ import mod.gottsch.forge.evercrops.core.persistence.CropEligibility;
 import mod.gottsch.forge.evercrops.core.persistence.CropRegistry;
 import mod.gottsch.forge.evercrops.api.CropState;
 import mod.gottsch.forge.evercrops.core.catchup.ScheduledCatchUp;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.ImposterProtoChunk;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -48,6 +50,7 @@ import java.util.Optional;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import net.neoforged.neoforge.event.level.ChunkDataEvent;
 import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
@@ -58,7 +61,7 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
  *
  * @author Mark Gottschling on 4/26/2026
  */
-@EventBusSubscriber(modid = EverCrops.MOD_ID, bus = EventBusSubscriber.Bus.GAME)
+@EventBusSubscriber(modid = EverCrops.MOD_ID)
 public class ModEvents {
 
     /**
@@ -100,7 +103,7 @@ public class ModEvents {
      * it is already tracked when its first {@code randomTick} fires.
      */
     @SubscribeEvent
-    public static void onBlockBroken(BlockEvent.BreakEvent event) {
+    public static void onBlockBroken(BreakBlockEvent event) {
         if (event.getLevel().isClientSide()) {
             return;
         }
@@ -221,10 +224,10 @@ public class ModEvents {
         int removedHives = BeehiveRegistry.cleanup(serverLevel, s -> s.getBlock() instanceof BeehiveBlock);
         if (removed > 0 || removedHives > 0) {
             EverCrops.LOGGER.info("Auto-cleanup removed {} stale crop and {} stale hive entr{} in {}.",
-                    removed, removedHives, (removed + removedHives) == 1 ? "y" : "ies", serverLevel.dimension().location());
+                    removed, removedHives, (removed + removedHives) == 1 ? "y" : "ies", serverLevel.dimension().identifier());
         } else {
             EverCrops.LOGGER.debug("Auto-cleanup: no stale entries in {}.",
-                    serverLevel.dimension().location());
+                    serverLevel.dimension().identifier());
         }
     }
 
@@ -234,8 +237,10 @@ public class ModEvents {
      */
     @SubscribeEvent
     public static void onChunkDataLoad(ChunkDataEvent.Load event) {
-        if (event.getChunk() instanceof LevelChunk chunk) {
-            ScheduledCatchUp.onChunkLoaded(chunk, event.getData());
+        // a finished chunk arrives wrapped, not as the LevelChunk itself
+        ChunkAccess loaded = event.getChunk() instanceof ImposterProtoChunk wrapper ? wrapper.getWrapped() : event.getChunk();
+        if (loaded instanceof LevelChunk chunk) {
+            ScheduledCatchUp.onChunkLoaded(chunk, event.getData().lastUpdateTime());
         }
     }
 

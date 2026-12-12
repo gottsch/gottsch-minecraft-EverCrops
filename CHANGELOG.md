@@ -1,11 +1,28 @@
-# Changelog for EverCrops (NeoForge 1.21.1)
+# Changelog for EverCrops (NeoForge 26.1.2)
 
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [4.4.0] - 2026-10-15
+## [4.4.0] - 2026-12-12
+
+First release for Minecraft 26.1.2, on NeoForge 26.1.2.130 or later. It has everything from 4.4.0 for Minecraft 1.21.1, listed below.
+
+### Added
+
+- 🌵 **Cactus flowers** can now appear while you're away, with the same chance they have when you're nearby.
+- 🟫 The new copper blocks (bars, chains, lanterns, chests, lightning rods and golem statues) weather while you're away, like the rest.
+
+### Changed
+
+- Worlds from Minecraft 1.21.1 keep their crops, eggs and beehives: EverCrops brings over what it was keeping track of the first time you open the world.
+
+### Fixed
+
+- A sniffer egg or frogspawn could lose the time you'd been away if you first came near enough to see it but not near enough for it to start hatching. That time is now kept.
+
+## [4.4.0 for Minecraft 1.21.1] - 2026-10-15
 
 ### Added
 
