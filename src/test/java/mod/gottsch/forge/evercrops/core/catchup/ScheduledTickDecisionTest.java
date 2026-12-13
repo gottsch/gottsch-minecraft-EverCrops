@@ -223,4 +223,22 @@ class ScheduledTickDecisionTest {
         }
         return fire;
     }
+
+    @Test
+    void timeCarriedThroughASaveIsStillCredited() {
+        // saved again after 80,000 ticks without ever ticking, then ticking starts 100 later
+        int carried = ScheduledTickDecision.carry(7_872, 80_000);
+        assertEquals(7_872 - 80_000, carried);
+        assertEquals(ScheduledTickDecision.rewrite(7_872, 80_100), ScheduledTickDecision.rewrite(carried, 100));
+        // no time lost since that save: the overdue delay alone must still become a budget
+        assertEquals(new Result(0, 72_128), ScheduledTickDecision.rewrite(carried, 0));
+        assertEquals(Integer.MIN_VALUE, ScheduledTickDecision.carry(0, Long.MAX_VALUE / 2));
+    }
+
+    @Test
+    void carryThatDoesNotUseUpTheDelayKeepsTheRest() {
+        assertEquals(5_000, ScheduledTickDecision.carry(8_000, 3_000));
+        assertEquals(8_000, ScheduledTickDecision.carry(8_000, 0));
+        assertEquals(8_000, ScheduledTickDecision.carry(8_000, -5));
+    }
 }
