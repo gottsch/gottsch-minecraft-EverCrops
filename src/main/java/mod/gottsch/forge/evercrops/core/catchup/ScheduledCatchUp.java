@@ -142,7 +142,8 @@ public final class ScheduledCatchUp {
 
         long now = level.getGameTime();
         long lost = now - savedAt;
-        if (lost <= 0) return;
+        if (lost < 0) return;
+        // Even with no time lost, a delay saved by onChunkSaving may be overdue.
         holder.everCrops_setCreditedAbsence(lost);
 
         if (!(chunk.getBlockTicks() instanceof LevelChunkTicks<Block> ticks)) return;
@@ -172,6 +173,34 @@ public final class ScheduledCatchUp {
             EverCrops.LOGGER.debug("Scheduled-tick catch-up: credited {} ticks away to chunk {} in {}.",
                     lost, chunk.getPos(), level.dimension().location());
         }
+    }
+
+    /**
+     * The chunk is about to be saved. If it hasn't started ticking since it was read back (it was in
+     * view, but too far away to tick), vanilla would stamp it with the time now but save its ticks as
+     * they were, and the time away would be lost. Take that time off them first. A delay may go below
+     * zero: the excess becomes the budget once the chunk does start ticking.
+     */
+    public static void onChunkSaving(LevelChunk chunk, long now) {
+        if (!(chunk instanceof ChunkSaveTime holder)) return;
+        long savedAt = holder.everCrops_getLastSavedTime();
+        if (savedAt < 0 || now <= savedAt) return;
+        holder.everCrops_setLastSavedTime(now);
+
+        if (!(chunk.getBlockTicks() instanceof LevelChunkTicks<Block> ticks)) return;
+        @SuppressWarnings("unchecked")
+        ILevelChunkTicksMixin<Block> access = (ILevelChunkTicksMixin<Block>) ticks;
+        List<SavedTick<Block>> pending = access.everCrops_getPendingTicks();
+        if (pending == null || pending.isEmpty()) return;
+
+        List<SavedTick<Block>> rewritten = new ArrayList<>(pending);
+        rewritten.replaceAll(tick -> {
+            Kind kind = kindOf(tick.type());
+            if (kind == null || !kind.isEnabled()) return tick;
+            return new SavedTick<>(tick.type(), tick.pos(),
+                    ScheduledTickDecision.carry(tick.delay(), now - savedAt), tick.priority());
+        });
+        access.everCrops_setPendingTicks(rewritten);
     }
 
     /** Drop any budgets in a chunk that is unloading; the next reload credits its own absence. */
